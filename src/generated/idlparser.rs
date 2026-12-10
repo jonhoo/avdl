@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 #![allow(unused_mut)]
 #![allow(unused_braces)]
+#![allow(unused_parens)]
 use antlr4rust::PredictionContextCache;
 use antlr4rust::parser::{Parser, BaseParser, ParserRecog, ParserNodeType};
 use antlr4rust::token_stream::TokenStream;
@@ -36,6 +37,13 @@ use std::cell::RefCell;
 use std::ops::{DerefMut, Deref};
 use std::borrow::{Borrow,BorrowMut};
 use std::any::{Any,TypeId};
+
+const _: () = {
+    assert!(
+        antlr4rust::const_check::version("0", "6"),
+        "Incompatible version: either switch to v0.6 or regenerate with this version"
+    );
+};
 
 		pub const Idl_T__0:i32=1; 
 		pub const Idl_DocComment:i32=2; 
@@ -188,7 +196,7 @@ where
     I: TokenStream<'input, TF = LocalTokenFactory<'input> > + TidAble<'input>,
 {
 	base:BaseParserType<'input,I>,
-	interpreter:Arc<ParserATNSimulator>,
+	interpreter:Rc<ParserATNSimulator>,
 	_shared_context_cache: Box<PredictionContextCache>,
     pub err_handler: Box<dyn ErrorStrategy<'input,BaseParserType<'input,I> > >,
 }
@@ -202,8 +210,7 @@ where
     }
 
     pub fn with_strategy(input: I, strategy: Box<dyn ErrorStrategy<'input,BaseParserType<'input,I> > >) -> Self {
-		antlr4rust::recognizer::check_version("0","5");
-		let interpreter = Arc::new(ParserATNSimulator::new(
+		let interpreter = Rc::new(ParserATNSimulator::new(
 			_ATN.clone(),
 			_decision_to_DFA.clone(),
 			_shared_context_cache.clone(),
@@ -211,7 +218,7 @@ where
 		Self {
 			base: BaseParser::new_base_parser(
 				input,
-				Arc::clone(&interpreter),
+				Rc::clone(&interpreter),
 				IdlParserExt{
 					_pd: Default::default(),
 				}
@@ -420,7 +427,8 @@ where
 					/*InvokeRule protocolDeclaration*/
 					recog.base.set_state(64);
 					let tmp = recog.protocolDeclaration()?;
-					 cast_mut::<_,IdlFileContext >(&mut _localctx).protocol = Some(tmp.clone());
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).protocol = Some(tmp.clone());
 					  
 
 					}
@@ -436,7 +444,8 @@ where
 						/*InvokeRule namespaceDeclaration*/
 						recog.base.set_state(65);
 						let tmp = recog.namespaceDeclaration()?;
-						 cast_mut::<_,IdlFileContext >(&mut _localctx).namespace = Some(tmp.clone());
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).namespace = Some(tmp.clone());
 						  
 
 						}
@@ -450,7 +459,8 @@ where
 						/*InvokeRule mainSchemaDeclaration*/
 						recog.base.set_state(68);
 						let tmp = recog.mainSchemaDeclaration()?;
-						 cast_mut::<_,IdlFileContext >(&mut _localctx).mainSchema = Some(tmp.clone());
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).mainSchema = Some(tmp.clone());
 						  
 
 						}
@@ -470,12 +480,15 @@ where
 								/*InvokeRule importStatement*/
 								recog.base.set_state(71);
 								let tmp = recog.importStatement()?;
-								 cast_mut::<_,IdlFileContext >(&mut _localctx).importStatement = Some(tmp.clone());
+								// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+								(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).importStatement = Some(tmp.clone());
 								  
 
-								let temp =  cast_mut::<_,IdlFileContext >(&mut _localctx).importStatement.clone().unwrap()
+								let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+								(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).importStatement.clone().unwrap()
 								 ;
-								 cast_mut::<_,IdlFileContext >(&mut _localctx).imports.push(temp);
+								// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+								(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).imports.push(temp);
 								  
 								}
 							}
@@ -486,12 +499,15 @@ where
 								/*InvokeRule namedSchemaDeclaration*/
 								recog.base.set_state(72);
 								let tmp = recog.namedSchemaDeclaration()?;
-								 cast_mut::<_,IdlFileContext >(&mut _localctx).namedSchemaDeclaration = Some(tmp.clone());
+								// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+								(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).namedSchemaDeclaration = Some(tmp.clone());
 								  
 
-								let temp =  cast_mut::<_,IdlFileContext >(&mut _localctx).namedSchemaDeclaration.clone().unwrap()
+								let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+								(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).namedSchemaDeclaration.clone().unwrap()
 								 ;
-								 cast_mut::<_,IdlFileContext >(&mut _localctx).namedSchemas.push(temp);
+								// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+								(unsafe { cast_mut::<IdlFileContext >(&mut _localctx) }).namedSchemas.push(temp);
 								  
 								}
 							}
@@ -661,7 +677,8 @@ where
 				{
 				recog.base.set_state(91);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,ProtocolDeclarationContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<ProtocolDeclarationContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -676,12 +693,15 @@ where
 				/*InvokeRule schemaProperty*/
 				recog.base.set_state(94);
 				let tmp = recog.schemaProperty()?;
-				 cast_mut::<_,ProtocolDeclarationContext >(&mut _localctx).schemaProperty = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<ProtocolDeclarationContext >(&mut _localctx) }).schemaProperty = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,ProtocolDeclarationContext >(&mut _localctx).schemaProperty.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<ProtocolDeclarationContext >(&mut _localctx) }).schemaProperty.clone().unwrap()
 				 ;
-				 cast_mut::<_,ProtocolDeclarationContext >(&mut _localctx).schemaProperties.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<ProtocolDeclarationContext >(&mut _localctx) }).schemaProperties.push(temp);
 				  
 				}
 				}
@@ -695,13 +715,15 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(101);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,ProtocolDeclarationContext >(&mut _localctx).name = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<ProtocolDeclarationContext >(&mut _localctx) }).name = Some(tmp.clone());
 			  
 
 			/*InvokeRule protocolDeclarationBody*/
 			recog.base.set_state(102);
 			let tmp = recog.protocolDeclarationBody()?;
-			 cast_mut::<_,ProtocolDeclarationContext >(&mut _localctx).body = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<ProtocolDeclarationContext >(&mut _localctx) }).body = Some(tmp.clone());
 			  
 
 			}
@@ -841,12 +863,15 @@ where
 						/*InvokeRule importStatement*/
 						recog.base.set_state(105);
 						let tmp = recog.importStatement()?;
-						 cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).importStatement = Some(tmp.clone());
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).importStatement = Some(tmp.clone());
 						  
 
-						let temp =  cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).importStatement.clone().unwrap()
+						let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).importStatement.clone().unwrap()
 						 ;
-						 cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).imports.push(temp);
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).imports.push(temp);
 						  
 						}
 					}
@@ -856,12 +881,15 @@ where
 						/*InvokeRule namedSchemaDeclaration*/
 						recog.base.set_state(106);
 						let tmp = recog.namedSchemaDeclaration()?;
-						 cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).namedSchemaDeclaration = Some(tmp.clone());
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).namedSchemaDeclaration = Some(tmp.clone());
 						  
 
-						let temp =  cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).namedSchemaDeclaration.clone().unwrap()
+						let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).namedSchemaDeclaration.clone().unwrap()
 						 ;
-						 cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).namedSchemas.push(temp);
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).namedSchemas.push(temp);
 						  
 						}
 					}
@@ -871,12 +899,15 @@ where
 						/*InvokeRule messageDeclaration*/
 						recog.base.set_state(107);
 						let tmp = recog.messageDeclaration()?;
-						 cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).messageDeclaration = Some(tmp.clone());
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).messageDeclaration = Some(tmp.clone());
 						  
 
-						let temp =  cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).messageDeclaration.clone().unwrap()
+						let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).messageDeclaration.clone().unwrap()
 						 ;
-						 cast_mut::<_,ProtocolDeclarationBodyContext >(&mut _localctx).messages.push(temp);
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<ProtocolDeclarationBodyContext >(&mut _localctx) }).messages.push(temp);
 						  
 						}
 					}
@@ -996,7 +1027,8 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(116);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,NamespaceDeclarationContext >(&mut _localctx).namespace = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<NamespaceDeclarationContext >(&mut _localctx) }).namespace = Some(tmp.clone());
 			  
 
 			recog.base.set_state(117);
@@ -1107,7 +1139,8 @@ where
 			/*InvokeRule fullType*/
 			recog.base.set_state(120);
 			let tmp = recog.fullType()?;
-			 cast_mut::<_,MainSchemaDeclarationContext >(&mut _localctx).mainSchema = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<MainSchemaDeclarationContext >(&mut _localctx) }).mainSchema = Some(tmp.clone());
 			  
 
 			recog.base.set_state(121);
@@ -1361,12 +1394,14 @@ where
 			recog.base.enter_outer_alt(None, 1)?;
 			{
 			recog.base.set_state(123);
-			 cast_mut::<_,IdentifierContext >(&mut _localctx).word = recog.base.input.lt(1).cloned();
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<IdentifierContext >(&mut _localctx) }).word = recog.base.input.lt(1).cloned();
 			 
 			_la = recog.base.input.la(1);
 			if { !((((_la) & !0x3f) == 0 && ((1usize << _la) & 4294967168) != 0) || ((((_la - 32)) & !0x3f) == 0 && ((1usize << (_la - 32)) & 33554495) != 0)) } {
 				let tmp = recog.err_handler.recover_inline(&mut recog.base)?;
-				 cast_mut::<_,IdentifierContext >(&mut _localctx).word = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<IdentifierContext >(&mut _localctx) }).word = Some(tmp.clone());
 				  
 
 			}
@@ -1489,7 +1524,8 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(126);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,SchemaPropertyContext >(&mut _localctx).name = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<SchemaPropertyContext >(&mut _localctx) }).name = Some(tmp.clone());
 			  
 
 			recog.base.set_state(127);
@@ -1498,7 +1534,8 @@ where
 			/*InvokeRule jsonValue*/
 			recog.base.set_state(128);
 			let tmp = recog.jsonValue()?;
-			 cast_mut::<_,SchemaPropertyContext >(&mut _localctx).value = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<SchemaPropertyContext >(&mut _localctx) }).value = Some(tmp.clone());
 			  
 
 			recog.base.set_state(129);
@@ -1626,12 +1663,14 @@ where
 			recog.base.match_token(Idl_Import,&mut recog.err_handler)?;
 
 			recog.base.set_state(132);
-			 cast_mut::<_,ImportStatementContext >(&mut _localctx).importType = recog.base.input.lt(1).cloned();
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<ImportStatementContext >(&mut _localctx) }).importType = recog.base.input.lt(1).cloned();
 			 
 			_la = recog.base.input.la(1);
 			if { !((((_la) & !0x3f) == 0 && ((1usize << _la) & 3200) != 0)) } {
 				let tmp = recog.err_handler.recover_inline(&mut recog.base)?;
-				 cast_mut::<_,ImportStatementContext >(&mut _localctx).importType = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<ImportStatementContext >(&mut _localctx) }).importType = Some(tmp.clone());
 				  
 
 			}
@@ -1642,7 +1681,8 @@ where
 			}
 			recog.base.set_state(133);
 			let tmp = recog.base.match_token(Idl_StringLiteral,&mut recog.err_handler)?;
-			 cast_mut::<_,ImportStatementContext >(&mut _localctx).location = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<ImportStatementContext >(&mut _localctx) }).location = Some(tmp.clone());
 			  
 
 			recog.base.set_state(134);
@@ -1914,7 +1954,8 @@ where
 				{
 				recog.base.set_state(141);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,FixedDeclarationContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FixedDeclarationContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -1929,12 +1970,15 @@ where
 				/*InvokeRule schemaProperty*/
 				recog.base.set_state(144);
 				let tmp = recog.schemaProperty()?;
-				 cast_mut::<_,FixedDeclarationContext >(&mut _localctx).schemaProperty = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FixedDeclarationContext >(&mut _localctx) }).schemaProperty = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,FixedDeclarationContext >(&mut _localctx).schemaProperty.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FixedDeclarationContext >(&mut _localctx) }).schemaProperty.clone().unwrap()
 				 ;
-				 cast_mut::<_,FixedDeclarationContext >(&mut _localctx).schemaProperties.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FixedDeclarationContext >(&mut _localctx) }).schemaProperties.push(temp);
 				  
 				}
 				}
@@ -1948,7 +1992,8 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(151);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,FixedDeclarationContext >(&mut _localctx).name = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<FixedDeclarationContext >(&mut _localctx) }).name = Some(tmp.clone());
 			  
 
 			recog.base.set_state(152);
@@ -1956,7 +2001,8 @@ where
 
 			recog.base.set_state(153);
 			let tmp = recog.base.match_token(Idl_IntegerLiteral,&mut recog.err_handler)?;
-			 cast_mut::<_,FixedDeclarationContext >(&mut _localctx).size = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<FixedDeclarationContext >(&mut _localctx) }).size = Some(tmp.clone());
 			  
 
 			recog.base.set_state(154);
@@ -2114,7 +2160,8 @@ where
 				{
 				recog.base.set_state(157);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -2129,12 +2176,15 @@ where
 				/*InvokeRule schemaProperty*/
 				recog.base.set_state(160);
 				let tmp = recog.schemaProperty()?;
-				 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).schemaProperty = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).schemaProperty = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,EnumDeclarationContext >(&mut _localctx).schemaProperty.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).schemaProperty.clone().unwrap()
 				 ;
-				 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).schemaProperties.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).schemaProperties.push(temp);
 				  
 				}
 				}
@@ -2148,7 +2198,8 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(167);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).name = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).name = Some(tmp.clone());
 			  
 
 			recog.base.set_state(168);
@@ -2162,12 +2213,15 @@ where
 				/*InvokeRule enumSymbol*/
 				recog.base.set_state(169);
 				let tmp = recog.enumSymbol()?;
-				 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).enumSymbol = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).enumSymbol = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,EnumDeclarationContext >(&mut _localctx).enumSymbol.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).enumSymbol.clone().unwrap()
 				 ;
-				 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).enumSymbols.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).enumSymbols.push(temp);
 				  
 				recog.base.set_state(174);
 				recog.err_handler.sync(&mut recog.base)?;
@@ -2181,12 +2235,15 @@ where
 					/*InvokeRule enumSymbol*/
 					recog.base.set_state(171);
 					let tmp = recog.enumSymbol()?;
-					 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).enumSymbol = Some(tmp.clone());
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).enumSymbol = Some(tmp.clone());
 					  
 
-					let temp =  cast_mut::<_,EnumDeclarationContext >(&mut _localctx).enumSymbol.clone().unwrap()
+					let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).enumSymbol.clone().unwrap()
 					 ;
-					 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).enumSymbols.push(temp);
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).enumSymbols.push(temp);
 					  
 					}
 					}
@@ -2208,7 +2265,8 @@ where
 				/*InvokeRule enumDefault*/
 				recog.base.set_state(180);
 				let tmp = recog.enumDefault()?;
-				 cast_mut::<_,EnumDeclarationContext >(&mut _localctx).defaultSymbol = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumDeclarationContext >(&mut _localctx) }).defaultSymbol = Some(tmp.clone());
 				  
 
 				}
@@ -2327,7 +2385,8 @@ where
 				{
 				recog.base.set_state(183);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,EnumSymbolContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumSymbolContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -2342,12 +2401,15 @@ where
 				/*InvokeRule schemaProperty*/
 				recog.base.set_state(186);
 				let tmp = recog.schemaProperty()?;
-				 cast_mut::<_,EnumSymbolContext >(&mut _localctx).schemaProperty = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumSymbolContext >(&mut _localctx) }).schemaProperty = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,EnumSymbolContext >(&mut _localctx).schemaProperty.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumSymbolContext >(&mut _localctx) }).schemaProperty.clone().unwrap()
 				 ;
-				 cast_mut::<_,EnumSymbolContext >(&mut _localctx).schemaProperties.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<EnumSymbolContext >(&mut _localctx) }).schemaProperties.push(temp);
 				  
 				}
 				}
@@ -2358,7 +2420,8 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(192);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,EnumSymbolContext >(&mut _localctx).name = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<EnumSymbolContext >(&mut _localctx) }).name = Some(tmp.clone());
 			  
 
 			}
@@ -2466,7 +2529,8 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(195);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,EnumDefaultContext >(&mut _localctx).defaultSymbolName = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<EnumDefaultContext >(&mut _localctx) }).defaultSymbolName = Some(tmp.clone());
 			  
 
 			recog.base.set_state(196);
@@ -2600,7 +2664,8 @@ where
 				{
 				recog.base.set_state(198);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,RecordDeclarationContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<RecordDeclarationContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -2615,12 +2680,15 @@ where
 				/*InvokeRule schemaProperty*/
 				recog.base.set_state(201);
 				let tmp = recog.schemaProperty()?;
-				 cast_mut::<_,RecordDeclarationContext >(&mut _localctx).schemaProperty = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<RecordDeclarationContext >(&mut _localctx) }).schemaProperty = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,RecordDeclarationContext >(&mut _localctx).schemaProperty.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<RecordDeclarationContext >(&mut _localctx) }).schemaProperty.clone().unwrap()
 				 ;
-				 cast_mut::<_,RecordDeclarationContext >(&mut _localctx).schemaProperties.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<RecordDeclarationContext >(&mut _localctx) }).schemaProperties.push(temp);
 				  
 				}
 				}
@@ -2629,12 +2697,14 @@ where
 				_la = recog.base.input.la(1);
 			}
 			recog.base.set_state(207);
-			 cast_mut::<_,RecordDeclarationContext >(&mut _localctx).recordType = recog.base.input.lt(1).cloned();
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<RecordDeclarationContext >(&mut _localctx) }).recordType = recog.base.input.lt(1).cloned();
 			 
 			_la = recog.base.input.la(1);
 			if { !(_la==Idl_Error || _la==Idl_Record) } {
 				let tmp = recog.err_handler.recover_inline(&mut recog.base)?;
-				 cast_mut::<_,RecordDeclarationContext >(&mut _localctx).recordType = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<RecordDeclarationContext >(&mut _localctx) }).recordType = Some(tmp.clone());
 				  
 
 			}
@@ -2646,13 +2716,15 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(208);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,RecordDeclarationContext >(&mut _localctx).name = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<RecordDeclarationContext >(&mut _localctx) }).name = Some(tmp.clone());
 			  
 
 			/*InvokeRule recordBody*/
 			recog.base.set_state(209);
 			let tmp = recog.recordBody()?;
-			 cast_mut::<_,RecordDeclarationContext >(&mut _localctx).body = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<RecordDeclarationContext >(&mut _localctx) }).body = Some(tmp.clone());
 			  
 
 			}
@@ -2772,12 +2844,15 @@ where
 				/*InvokeRule fieldDeclaration*/
 				recog.base.set_state(212);
 				let tmp = recog.fieldDeclaration()?;
-				 cast_mut::<_,RecordBodyContext >(&mut _localctx).fieldDeclaration = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<RecordBodyContext >(&mut _localctx) }).fieldDeclaration = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,RecordBodyContext >(&mut _localctx).fieldDeclaration.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<RecordBodyContext >(&mut _localctx) }).fieldDeclaration.clone().unwrap()
 				 ;
-				 cast_mut::<_,RecordBodyContext >(&mut _localctx).fields.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<RecordBodyContext >(&mut _localctx) }).fields.push(temp);
 				  
 				}
 				}
@@ -2915,7 +2990,8 @@ where
 				{
 				recog.base.set_state(220);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,FieldDeclarationContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FieldDeclarationContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -2924,18 +3000,22 @@ where
 			/*InvokeRule fullType*/
 			recog.base.set_state(223);
 			let tmp = recog.fullType()?;
-			 cast_mut::<_,FieldDeclarationContext >(&mut _localctx).fieldType = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<FieldDeclarationContext >(&mut _localctx) }).fieldType = Some(tmp.clone());
 			  
 
 			/*InvokeRule variableDeclaration*/
 			recog.base.set_state(224);
 			let tmp = recog.variableDeclaration()?;
-			 cast_mut::<_,FieldDeclarationContext >(&mut _localctx).variableDeclaration = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<FieldDeclarationContext >(&mut _localctx) }).variableDeclaration = Some(tmp.clone());
 			  
 
-			let temp =  cast_mut::<_,FieldDeclarationContext >(&mut _localctx).variableDeclaration.clone().unwrap()
+			let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<FieldDeclarationContext >(&mut _localctx) }).variableDeclaration.clone().unwrap()
 			 ;
-			 cast_mut::<_,FieldDeclarationContext >(&mut _localctx).variableDeclarations.push(temp);
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<FieldDeclarationContext >(&mut _localctx) }).variableDeclarations.push(temp);
 			  
 			recog.base.set_state(229);
 			recog.err_handler.sync(&mut recog.base)?;
@@ -2949,12 +3029,15 @@ where
 				/*InvokeRule variableDeclaration*/
 				recog.base.set_state(226);
 				let tmp = recog.variableDeclaration()?;
-				 cast_mut::<_,FieldDeclarationContext >(&mut _localctx).variableDeclaration = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FieldDeclarationContext >(&mut _localctx) }).variableDeclaration = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,FieldDeclarationContext >(&mut _localctx).variableDeclaration.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FieldDeclarationContext >(&mut _localctx) }).variableDeclaration.clone().unwrap()
 				 ;
-				 cast_mut::<_,FieldDeclarationContext >(&mut _localctx).variableDeclarations.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FieldDeclarationContext >(&mut _localctx) }).variableDeclarations.push(temp);
 				  
 				}
 				}
@@ -3087,7 +3170,8 @@ where
 				{
 				recog.base.set_state(234);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,VariableDeclarationContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<VariableDeclarationContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -3102,12 +3186,15 @@ where
 				/*InvokeRule schemaProperty*/
 				recog.base.set_state(237);
 				let tmp = recog.schemaProperty()?;
-				 cast_mut::<_,VariableDeclarationContext >(&mut _localctx).schemaProperty = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<VariableDeclarationContext >(&mut _localctx) }).schemaProperty = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,VariableDeclarationContext >(&mut _localctx).schemaProperty.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<VariableDeclarationContext >(&mut _localctx) }).schemaProperty.clone().unwrap()
 				 ;
-				 cast_mut::<_,VariableDeclarationContext >(&mut _localctx).schemaProperties.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<VariableDeclarationContext >(&mut _localctx) }).schemaProperties.push(temp);
 				  
 				}
 				}
@@ -3118,7 +3205,8 @@ where
 			/*InvokeRule identifier*/
 			recog.base.set_state(243);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,VariableDeclarationContext >(&mut _localctx).fieldName = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<VariableDeclarationContext >(&mut _localctx) }).fieldName = Some(tmp.clone());
 			  
 
 			recog.base.set_state(246);
@@ -3132,7 +3220,8 @@ where
 				/*InvokeRule jsonValue*/
 				recog.base.set_state(245);
 				let tmp = recog.jsonValue()?;
-				 cast_mut::<_,VariableDeclarationContext >(&mut _localctx).defaultValue = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<VariableDeclarationContext >(&mut _localctx) }).defaultValue = Some(tmp.clone());
 				  
 
 				}
@@ -3303,7 +3392,8 @@ where
 				{
 				recog.base.set_state(248);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -3318,12 +3408,15 @@ where
 				/*InvokeRule schemaProperty*/
 				recog.base.set_state(251);
 				let tmp = recog.schemaProperty()?;
-				 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).schemaProperty = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).schemaProperty = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,MessageDeclarationContext >(&mut _localctx).schemaProperty.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).schemaProperty.clone().unwrap()
 				 ;
-				 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).schemaProperties.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).schemaProperties.push(temp);
 				  
 				}
 				}
@@ -3334,13 +3427,15 @@ where
 			/*InvokeRule resultType*/
 			recog.base.set_state(257);
 			let tmp = recog.resultType()?;
-			 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).returnType = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).returnType = Some(tmp.clone());
 			  
 
 			/*InvokeRule identifier*/
 			recog.base.set_state(258);
 			let tmp = recog.identifier()?;
-			 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).name = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).name = Some(tmp.clone());
 			  
 
 			recog.base.set_state(259);
@@ -3354,12 +3449,15 @@ where
 				/*InvokeRule formalParameter*/
 				recog.base.set_state(260);
 				let tmp = recog.formalParameter()?;
-				 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).formalParameter = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).formalParameter = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,MessageDeclarationContext >(&mut _localctx).formalParameter.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).formalParameter.clone().unwrap()
 				 ;
-				 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).formalParameters.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).formalParameters.push(temp);
 				  
 				recog.base.set_state(265);
 				recog.err_handler.sync(&mut recog.base)?;
@@ -3373,12 +3471,15 @@ where
 					/*InvokeRule formalParameter*/
 					recog.base.set_state(262);
 					let tmp = recog.formalParameter()?;
-					 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).formalParameter = Some(tmp.clone());
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).formalParameter = Some(tmp.clone());
 					  
 
-					let temp =  cast_mut::<_,MessageDeclarationContext >(&mut _localctx).formalParameter.clone().unwrap()
+					let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).formalParameter.clone().unwrap()
 					 ;
-					 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).formalParameters.push(temp);
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).formalParameters.push(temp);
 					  
 					}
 					}
@@ -3400,7 +3501,8 @@ where
 			    	{
 			    	recog.base.set_state(271);
 			    	let tmp = recog.base.match_token(Idl_Oneway,&mut recog.err_handler)?;
-			    	 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).oneway = Some(tmp.clone());
+			    	// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			    	(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).oneway = Some(tmp.clone());
 			    	  
 
 			    	}
@@ -3415,12 +3517,15 @@ where
 			    	/*InvokeRule identifier*/
 			    	recog.base.set_state(273);
 			    	let tmp = recog.identifier()?;
-			    	 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).identifier = Some(tmp.clone());
+			    	// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			    	(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).identifier = Some(tmp.clone());
 			    	  
 
-			    	let temp =  cast_mut::<_,MessageDeclarationContext >(&mut _localctx).identifier.clone().unwrap()
+			    	let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			    	(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).identifier.clone().unwrap()
 			    	 ;
-			    	 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).errors.push(temp);
+			    	// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			    	(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).errors.push(temp);
 			    	  
 			    	recog.base.set_state(278);
 			    	recog.err_handler.sync(&mut recog.base)?;
@@ -3434,12 +3539,15 @@ where
 			    		/*InvokeRule identifier*/
 			    		recog.base.set_state(275);
 			    		let tmp = recog.identifier()?;
-			    		 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).identifier = Some(tmp.clone());
+			    		// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			    		(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).identifier = Some(tmp.clone());
 			    		  
 
-			    		let temp =  cast_mut::<_,MessageDeclarationContext >(&mut _localctx).identifier.clone().unwrap()
+			    		let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			    		(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).identifier.clone().unwrap()
 			    		 ;
-			    		 cast_mut::<_,MessageDeclarationContext >(&mut _localctx).errors.push(temp);
+			    		// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			    		(unsafe { cast_mut::<MessageDeclarationContext >(&mut _localctx) }).errors.push(temp);
 			    		  
 			    		}
 			    		}
@@ -3567,7 +3675,8 @@ where
 				{
 				recog.base.set_state(285);
 				let tmp = recog.base.match_token(Idl_DocComment,&mut recog.err_handler)?;
-				 cast_mut::<_,FormalParameterContext >(&mut _localctx).doc = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FormalParameterContext >(&mut _localctx) }).doc = Some(tmp.clone());
 				  
 
 				}
@@ -3576,13 +3685,15 @@ where
 			/*InvokeRule fullType*/
 			recog.base.set_state(288);
 			let tmp = recog.fullType()?;
-			 cast_mut::<_,FormalParameterContext >(&mut _localctx).parameterType = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<FormalParameterContext >(&mut _localctx) }).parameterType = Some(tmp.clone());
 			  
 
 			/*InvokeRule variableDeclaration*/
 			recog.base.set_state(289);
 			let tmp = recog.variableDeclaration()?;
-			 cast_mut::<_,FormalParameterContext >(&mut _localctx).parameter = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<FormalParameterContext >(&mut _localctx) }).parameter = Some(tmp.clone());
 			  
 
 			}
@@ -3806,12 +3917,15 @@ where
 				/*InvokeRule schemaProperty*/
 				recog.base.set_state(295);
 				let tmp = recog.schemaProperty()?;
-				 cast_mut::<_,FullTypeContext >(&mut _localctx).schemaProperty = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FullTypeContext >(&mut _localctx) }).schemaProperty = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,FullTypeContext >(&mut _localctx).schemaProperty.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FullTypeContext >(&mut _localctx) }).schemaProperty.clone().unwrap()
 				 ;
-				 cast_mut::<_,FullTypeContext >(&mut _localctx).schemaProperties.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<FullTypeContext >(&mut _localctx) }).schemaProperties.push(temp);
 				  
 				}
 				}
@@ -4081,7 +4195,8 @@ where
 					/*InvokeRule identifier*/
 					recog.base.set_state(310);
 					let tmp = recog.identifier()?;
-					 cast_mut::<_,NullableTypeContext >(&mut _localctx).referenceName = Some(tmp.clone());
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<NullableTypeContext >(&mut _localctx) }).referenceName = Some(tmp.clone());
 					  
 
 					}
@@ -4096,7 +4211,8 @@ where
 				{
 				recog.base.set_state(313);
 				let tmp = recog.base.match_token(Idl_QuestionMark,&mut recog.err_handler)?;
-				 cast_mut::<_,NullableTypeContext >(&mut _localctx).optional = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<NullableTypeContext >(&mut _localctx) }).optional = Some(tmp.clone());
 				  
 
 				}
@@ -4292,12 +4408,14 @@ where
 					recog.base.enter_outer_alt(None, 1)?;
 					{
 					recog.base.set_state(316);
-					 cast_mut::<_,PrimitiveTypeContext >(&mut _localctx).typeName = recog.base.input.lt(1).cloned();
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<PrimitiveTypeContext >(&mut _localctx) }).typeName = recog.base.input.lt(1).cloned();
 					 
 					_la = recog.base.input.la(1);
 					if { !(((((_la - 19)) & !0x3f) == 0 && ((1usize << (_la - 19)) & 63743) != 0)) } {
 						let tmp = recog.err_handler.recover_inline(&mut recog.base)?;
-						 cast_mut::<_,PrimitiveTypeContext >(&mut _localctx).typeName = Some(tmp.clone());
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<PrimitiveTypeContext >(&mut _localctx) }).typeName = Some(tmp.clone());
 						  
 
 					}
@@ -4316,7 +4434,8 @@ where
 					{
 					recog.base.set_state(317);
 					let tmp = recog.base.match_token(Idl_Decimal,&mut recog.err_handler)?;
-					 cast_mut::<_,PrimitiveTypeContext >(&mut _localctx).typeName = Some(tmp.clone());
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<PrimitiveTypeContext >(&mut _localctx) }).typeName = Some(tmp.clone());
 					  
 
 					recog.base.set_state(318);
@@ -4324,7 +4443,8 @@ where
 
 					recog.base.set_state(319);
 					let tmp = recog.base.match_token(Idl_IntegerLiteral,&mut recog.err_handler)?;
-					 cast_mut::<_,PrimitiveTypeContext >(&mut _localctx).precision = Some(tmp.clone());
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<PrimitiveTypeContext >(&mut _localctx) }).precision = Some(tmp.clone());
 					  
 
 					recog.base.set_state(322);
@@ -4337,7 +4457,8 @@ where
 
 						recog.base.set_state(321);
 						let tmp = recog.base.match_token(Idl_IntegerLiteral,&mut recog.err_handler)?;
-						 cast_mut::<_,PrimitiveTypeContext >(&mut _localctx).scale = Some(tmp.clone());
+						// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+						(unsafe { cast_mut::<PrimitiveTypeContext >(&mut _localctx) }).scale = Some(tmp.clone());
 						  
 
 						}
@@ -4463,7 +4584,8 @@ where
 			/*InvokeRule fullType*/
 			recog.base.set_state(329);
 			let tmp = recog.fullType()?;
-			 cast_mut::<_,ArrayTypeContext >(&mut _localctx).elementType = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<ArrayTypeContext >(&mut _localctx) }).elementType = Some(tmp.clone());
 			  
 
 			recog.base.set_state(330);
@@ -4582,7 +4704,8 @@ where
 			/*InvokeRule fullType*/
 			recog.base.set_state(334);
 			let tmp = recog.fullType()?;
-			 cast_mut::<_,MapTypeContext >(&mut _localctx).valueType = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<MapTypeContext >(&mut _localctx) }).valueType = Some(tmp.clone());
 			  
 
 			recog.base.set_state(335);
@@ -4716,12 +4839,15 @@ where
 			/*InvokeRule fullType*/
 			recog.base.set_state(339);
 			let tmp = recog.fullType()?;
-			 cast_mut::<_,UnionTypeContext >(&mut _localctx).fullType = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<UnionTypeContext >(&mut _localctx) }).fullType = Some(tmp.clone());
 			  
 
-			let temp =  cast_mut::<_,UnionTypeContext >(&mut _localctx).fullType.clone().unwrap()
+			let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<UnionTypeContext >(&mut _localctx) }).fullType.clone().unwrap()
 			 ;
-			 cast_mut::<_,UnionTypeContext >(&mut _localctx).types.push(temp);
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<UnionTypeContext >(&mut _localctx) }).types.push(temp);
 			  
 			recog.base.set_state(344);
 			recog.err_handler.sync(&mut recog.base)?;
@@ -4735,12 +4861,15 @@ where
 				/*InvokeRule fullType*/
 				recog.base.set_state(341);
 				let tmp = recog.fullType()?;
-				 cast_mut::<_,UnionTypeContext >(&mut _localctx).fullType = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<UnionTypeContext >(&mut _localctx) }).fullType = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,UnionTypeContext >(&mut _localctx).fullType.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<UnionTypeContext >(&mut _localctx) }).fullType.clone().unwrap()
 				 ;
-				 cast_mut::<_,UnionTypeContext >(&mut _localctx).types.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<UnionTypeContext >(&mut _localctx) }).types.push(temp);
 				  
 				}
 				}
@@ -5000,12 +5129,14 @@ where
 			recog.base.enter_outer_alt(None, 1)?;
 			{
 			recog.base.set_state(354);
-			 cast_mut::<_,JsonLiteralContext >(&mut _localctx).literal = recog.base.input.lt(1).cloned();
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<JsonLiteralContext >(&mut _localctx) }).literal = recog.base.input.lt(1).cloned();
 			 
 			_la = recog.base.input.la(1);
 			if { !(((((_la - 26)) & !0x3f) == 0 && ((1usize << (_la - 26)) & 1879048199) != 0)) } {
 				let tmp = recog.err_handler.recover_inline(&mut recog.base)?;
-				 cast_mut::<_,JsonLiteralContext >(&mut _localctx).literal = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<JsonLiteralContext >(&mut _localctx) }).literal = Some(tmp.clone());
 				  
 
 			}
@@ -5139,12 +5270,15 @@ where
 				/*InvokeRule jsonPair*/
 				recog.base.set_state(357);
 				let tmp = recog.jsonPair()?;
-				 cast_mut::<_,JsonObjectContext >(&mut _localctx).jsonPair = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<JsonObjectContext >(&mut _localctx) }).jsonPair = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,JsonObjectContext >(&mut _localctx).jsonPair.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<JsonObjectContext >(&mut _localctx) }).jsonPair.clone().unwrap()
 				 ;
-				 cast_mut::<_,JsonObjectContext >(&mut _localctx).jsonPairs.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<JsonObjectContext >(&mut _localctx) }).jsonPairs.push(temp);
 				  
 				recog.base.set_state(362);
 				recog.err_handler.sync(&mut recog.base)?;
@@ -5158,12 +5292,15 @@ where
 					/*InvokeRule jsonPair*/
 					recog.base.set_state(359);
 					let tmp = recog.jsonPair()?;
-					 cast_mut::<_,JsonObjectContext >(&mut _localctx).jsonPair = Some(tmp.clone());
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<JsonObjectContext >(&mut _localctx) }).jsonPair = Some(tmp.clone());
 					  
 
-					let temp =  cast_mut::<_,JsonObjectContext >(&mut _localctx).jsonPair.clone().unwrap()
+					let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<JsonObjectContext >(&mut _localctx) }).jsonPair.clone().unwrap()
 					 ;
-					 cast_mut::<_,JsonObjectContext >(&mut _localctx).jsonPairs.push(temp);
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<JsonObjectContext >(&mut _localctx) }).jsonPairs.push(temp);
 					  
 					}
 					}
@@ -5280,7 +5417,8 @@ where
 			{
 			recog.base.set_state(369);
 			let tmp = recog.base.match_token(Idl_StringLiteral,&mut recog.err_handler)?;
-			 cast_mut::<_,JsonPairContext >(&mut _localctx).name = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<JsonPairContext >(&mut _localctx) }).name = Some(tmp.clone());
 			  
 
 			recog.base.set_state(370);
@@ -5289,7 +5427,8 @@ where
 			/*InvokeRule jsonValue*/
 			recog.base.set_state(371);
 			let tmp = recog.jsonValue()?;
-			 cast_mut::<_,JsonPairContext >(&mut _localctx).value = Some(tmp.clone());
+			// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+			(unsafe { cast_mut::<JsonPairContext >(&mut _localctx) }).value = Some(tmp.clone());
 			  
 
 			}
@@ -5417,12 +5556,15 @@ where
 				/*InvokeRule jsonValue*/
 				recog.base.set_state(374);
 				let tmp = recog.jsonValue()?;
-				 cast_mut::<_,JsonArrayContext >(&mut _localctx).jsonValue = Some(tmp.clone());
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<JsonArrayContext >(&mut _localctx) }).jsonValue = Some(tmp.clone());
 				  
 
-				let temp =  cast_mut::<_,JsonArrayContext >(&mut _localctx).jsonValue.clone().unwrap()
+				let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<JsonArrayContext >(&mut _localctx) }).jsonValue.clone().unwrap()
 				 ;
-				 cast_mut::<_,JsonArrayContext >(&mut _localctx).jsonValues.push(temp);
+				// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+				(unsafe { cast_mut::<JsonArrayContext >(&mut _localctx) }).jsonValues.push(temp);
 				  
 				recog.base.set_state(379);
 				recog.err_handler.sync(&mut recog.base)?;
@@ -5436,12 +5578,15 @@ where
 					/*InvokeRule jsonValue*/
 					recog.base.set_state(376);
 					let tmp = recog.jsonValue()?;
-					 cast_mut::<_,JsonArrayContext >(&mut _localctx).jsonValue = Some(tmp.clone());
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<JsonArrayContext >(&mut _localctx) }).jsonValue = Some(tmp.clone());
 					  
 
-					let temp =  cast_mut::<_,JsonArrayContext >(&mut _localctx).jsonValue.clone().unwrap()
+					let temp = // SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<JsonArrayContext >(&mut _localctx) }).jsonValue.clone().unwrap()
 					 ;
-					 cast_mut::<_,JsonArrayContext >(&mut _localctx).jsonValues.push(temp);
+					// SAFETY: the borrow only covers this one field access, during which no other handle to the context is dereferenced.
+					(unsafe { cast_mut::<JsonArrayContext >(&mut _localctx) }).jsonValues.push(temp);
 					  
 					}
 					}

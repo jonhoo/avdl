@@ -44,7 +44,7 @@ inherits = "release"
 lto = "thin"
 
 [lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "deny"
 
 [lints.clippy]
 must_use_candidate = "warn"

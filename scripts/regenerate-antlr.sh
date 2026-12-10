@@ -6,7 +6,7 @@
 # the grammar (Idl.g4) changes.
 #
 # The ANTLR tool JAR is downloaded from the antlr4rust fork's GitHub
-# release and cached locally in tmp/antlr4-tool.jar. It is downloaded
+# release and cached locally in tmp/antlr4-tool-v0.6.0.jar. It is downloaded
 # automatically on first run.
 #
 # Prerequisites:
@@ -26,8 +26,8 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GRAMMAR="$REPO_ROOT/avro/share/idl_grammar/org/apache/avro/idl/Idl.g4"
 GRAMMAR_DIR="$(dirname "$GRAMMAR")"
 GENERATED_DIR="$REPO_ROOT/src/generated"
-JAR_URL="https://github.com/antlr4rust/antlr4/releases/download/v0.5.0/antlr4-4.13.3-SNAPSHOT-complete.jar"
-JAR="$REPO_ROOT/tmp/antlr4-tool.jar"
+JAR_URL="https://github.com/antlr4rust/antlr4/releases/download/v0.6.0/antlr4-4.13.3-SNAPSHOT-complete.jar"
+JAR="$REPO_ROOT/tmp/antlr4-tool-v0.6.0.jar"
 
 # The four .rs files ANTLR generates from the grammar.
 GENERATED_FILES=(idlparser.rs idllexer.rs idllistener.rs idlbaselistener.rs)
@@ -78,7 +78,8 @@ java -jar "$JAR" -Dlanguage=Rust -o "$GENERATED_DIR" -Xexact-output-dir "$GRAMMA
 GRAMMAR_REL="avro/share/idl_grammar/org/apache/avro/idl/Idl.g4"
 
 for file in "${GENERATED_FILES[@]}"; do
-    sed -i "s|$GRAMMAR|$GRAMMAR_REL|" "$GENERATED_DIR/$file"
+    sed -i.bak "s|$GRAMMAR|$GRAMMAR_REL|" "$GENERATED_DIR/$file"
+    rm -f "$GENERATED_DIR/$file.bak"
 done
 
 # ==============================================================================
