@@ -26,7 +26,7 @@ include = [
 ]
 
 [dependencies]
-antlr4rust = "0.5.2"
+antlr4rust = "0.6.0"
 indexmap = "2"
 json_comments = "0.2.2"
 lexopt = "0.3.2"
@@ -44,7 +44,7 @@ inherits = "release"
 lto = "thin"
 
 [lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "deny"
 
 [lints.clippy]
 must_use_candidate = "warn"

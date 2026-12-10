@@ -15,6 +15,7 @@ pub(crate) mod idllexer;
 #[allow(clippy::all, clippy::doc_markdown, unused)]
 #[rustfmt::skip]
 pub(crate) mod idllistener;
-#[allow(clippy::all, clippy::doc_markdown, unused)]
+// antlr4rust 0.6 generates `unsafe { cast_mut(..) }` calls in parser actions.
+#[allow(clippy::all, clippy::doc_markdown, unused, unsafe_code)]
 #[rustfmt::skip]
 pub(crate) mod idlparser;
