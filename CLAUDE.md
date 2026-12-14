@@ -180,7 +180,7 @@ scripts/regenerate-antlr.sh
 
 The script automatically downloads the ANTLR tool JAR from the
 [antlr4rust fork](https://github.com/antlr4rust/antlr4) GitHub
-release and caches it at `tmp/antlr4-tool.jar`. This fork adds
+release and caches it at `tmp/antlr4-tool-v0.6.0.jar`. This fork adds
 Rust target support — the upstream ANTLR4 project does not support
 Rust.
 
