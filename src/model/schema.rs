@@ -986,10 +986,8 @@ where
             // entire union.
             let mut resolved_types = Vec::with_capacity(types.len());
             for branch in types {
-                match resolve_for_validation_inner(branch, resolver, visited) {
-                    Some(resolved) => resolved_types.push(resolved),
-                    None => return None,
-                }
+                let resolved = resolve_for_validation_inner(branch, resolver, visited)?;
+                resolved_types.push(resolved)
             }
             Some(AvroSchema::Union {
                 types: resolved_types,
